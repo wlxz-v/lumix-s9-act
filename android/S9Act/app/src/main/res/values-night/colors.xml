@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#000000</color>
+    <color name="card">#1C1C1E</color>
+    <color name="card_press">#2C2C2E</color>
+    <color name="divider">#38383A</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#8E8E93</color>
+    <color name="text_tertiary">#98989D</color>
+    <color name="accent">#0A84FF</color>
+    <color name="accent_press">#0060DF</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="success">#30D158</color>
+    <color name="danger">#FF453A</color>
+    <color name="warn">#FF9F0A</color>
+    <color name="warn_bg">#3A2A0A</color>
+    <color name="danger_bg">#3A1614</color>
+    <color name="btn_secondary_bg">#2C2C2E</color>
+    <color name="btn_secondary_press">#3A3A3C</color>
+    <color name="btn_disabled_bg">#2C2C2E</color>
+    <color name="btn_disabled_text">#636366</color>
+    <color name="segmented_bg">#1C1C1E</color>
+    <color name="segmented_selected">#636366</color>
+    <color name="switch_on">#30D158</color>
+    <color name="switch_off">#39393D</color>
+    <color name="switch_thumb">#FFFFFF</color>
+    <color name="tabbar_bg">#161618</color>
+    <color name="log_bg">#1C1C1E</color>
+    <color name="log_text">#D1D1D6</color>
+    <color name="check_on">#0A84FF</color>
+</resources>

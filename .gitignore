@@ -1,0 +1,27 @@
+# 白名单策略：仅跟踪权威源码、资源、文档、构建脚本
+*
+!.gitignore
+!README.md
+!docs/
+!docs/**
+!wip/
+!wip/**
+!android/
+!android/S9Act/
+!android/S9Act/app/
+!android/S9Act/app/**
+!android/S9Act/_build.sh
+!android/S9Act/gradle/
+!android/S9Act/gradle/**
+!android/S9Act/gradlew
+!android/S9Act/gradlew.bat
+!android/S9Act/settings.gradle
+!android/S9Act/build.gradle
+!android/S9Act/README.md
+
+# 但排除 Gradle 构建输出与本地配置
+android/S9Act/app/build/
+android/S9Act/.gradle/
+android/S9Act/local.properties
+**/.gradle/
+**/build/

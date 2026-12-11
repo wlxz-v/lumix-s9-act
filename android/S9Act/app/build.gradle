@@ -1,0 +1,39 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'io.wlxz.s9act'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "io.wlxz.s9act"
+        minSdk 24
+        targetSdk 34
+        versionCode 6
+        versionName "2.2.1"
+    }
+
+    signingConfigs {
+        release {
+            // 只用本机调试 keystore，不引入外层私有签名
+            storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+}
