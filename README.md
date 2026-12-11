@@ -3,6 +3,8 @@
 **LUMIX DC-S9 (FW 0210) runtime RAM activation — ProRes, 0% NR, hidden sensor readout modes.**
 Pure-RAM, fully reversible, no firmware flashing. Android installer app.
 
+**📥 Download latest APK (v2.2.1):** [S9Act-2.2.1-release.apk](https://github.com/wlxz-v/lumix-s9-act/releases/download/v2.2.1/S9Act-2.2.1-release.apk)
+
 ---
 
 ## 🇨🇳 简体中文
