@@ -65,15 +65,15 @@ public final class ServiceLink {
             }
         }
         if (found == null) {
-            throw new IOException("未找到 FF/A0/B0 厂商接口，相机不在服务模式");
+            throw new IOException(L.s("未找到 FF/A0/B0 厂商接口，相机不在服务模式"));
         }
         UsbDeviceConnection c = mgr.openDevice(dev);
-        if (c == null) throw new IOException("openDevice 返回 null（USB 权限未授予）");
+        if (c == null) throw new IOException(L.s("openDevice 返回 null（USB 权限未授予）"));
         conn = c;
         if (!conn.claimInterface(found, true)) {
             conn.close();
             conn = null;
-            throw new IOException("claimInterface(FF/A0/B0) 失败");
+            throw new IOException(L.s("claimInterface(FF/A0/B0) 失败"));
         }
         iface = found;
         for (int i = 0; i < found.getEndpointCount(); i++) {
@@ -87,7 +87,7 @@ public final class ServiceLink {
         }
         if (epIn == null || epOut == null) {
             close();
-            throw new IOException("厂商接口上没有成对的 bulk 端点");
+            throw new IOException(L.s("厂商接口上没有成对的 bulk 端点"));
         }
     }
 
@@ -178,14 +178,14 @@ public final class ServiceLink {
 
     private void control(int wIndex) throws IOException {
         int r = conn.controlTransfer(0x40, 0x00, 0, wIndex, null, 0, CTRL_TIMEOUT);
-        if (r < 0) throw new IOException("control(wIndex=" + wIndex + ") 失败 r=" + r);
+        if (r < 0) throw new IOException("control(wIndex=" + wIndex + L.s(") 失败 r=") + r);
     }
 
     private void bulkOut(byte[] pkt) throws IOException {
         int off = 0;
         while (off < pkt.length) {
             int n = conn.bulkTransfer(epOut, pkt, off, pkt.length - off, BULK_TIMEOUT);
-            if (n <= 0) throw new IOException("bulkOut 失败 n=" + n);
+            if (n <= 0) throw new IOException(L.s("bulkOut 失败 n=") + n);
             off += n;
         }
     }
@@ -222,18 +222,18 @@ public final class ServiceLink {
     /** decode_short：16 字节短包，返回 resp[4:14]。 */
     public byte[] exchange(byte[] pkt, int expectedCmd) throws IOException {
         byte[] r = exchangeRaw(pkt);
-        if (r.length != 16) throw new IOException("短包长度异常 " + r.length + "：" + hex(r));
+        if (r.length != 16) throw new IOException(L.s("短包长度异常 ") + r.length + "：" + hex(r));
         if ((r[0] & 0xFF) != 0x08 || (r[1] & 0xFF) != 0x00 || (r[2] & 0xFF) != 0xFF) {
-            throw new IOException("短包头不符：" + hex(r));
+            throw new IOException(L.s("短包头不符：") + hex(r));
         }
         if ((r[3] & 0xFF) != expectedCmd) {
-            throw new IOException("命令号不符，期望 0x" + Integer.toHexString(expectedCmd)
-                    + " 实得 0x" + Integer.toHexString(r[3] & 0xFF));
+            throw new IOException(L.s("命令号不符，期望 0x") + Integer.toHexString(expectedCmd)
+                    + L.s(" 实得 0x") + Integer.toHexString(r[3] & 0xFF));
         }
-        if (r[15] != 0x00) throw new IOException("短包尾字节非 0：" + hex(r));
+        if (r[15] != 0x00) throw new IOException(L.s("短包尾字节非 0：") + hex(r));
         int sum = 0;
         for (int i = 1; i < 14; i++) sum += r[i] & 0xFF;
-        if ((r[14] & 0xFF) != (sum & 0xFF)) throw new IOException("短包校验和不符：" + hex(r));
+        if ((r[14] & 0xFF) != (sum & 0xFF)) throw new IOException(L.s("短包校验和不符：") + hex(r));
         return Arrays.copyOfRange(r, 4, 14);
     }
 
@@ -242,7 +242,7 @@ public final class ServiceLink {
         sleep(100);
         byte[] data = bulkIn(Math.max(expectedLen, 0x400));
         if (data.length != expectedLen) {
-            throw new IOException("数据长度不符，期望 " + expectedLen + " 实得 " + data.length);
+            throw new IOException(L.s("数据长度不符，期望 ") + expectedLen + L.s(" 实得 ") + data.length);
         }
         byte[] csw = bulkIn(0x400);
         if (csw.length == 0) csw = bulkIn(0x400);
@@ -251,16 +251,16 @@ public final class ServiceLink {
     }
 
     private static void validateCsw(byte[] csw, int expectedLen) throws IOException {
-        if (csw.length != 13) throw new IOException("CSW 长度异常 " + csw.length);
+        if (csw.length != 13) throw new IOException(L.s("CSW 长度异常 ") + csw.length);
         byte[] magic = {'U', 'S', 'B', 'S', 0x00, 0x01, 0x02, 0x03};
         for (int i = 0; i < 8; i++) {
-            if (csw[i] != magic[i]) throw new IOException("CSW 签名不符：" + hex(csw));
+            if (csw[i] != magic[i]) throw new IOException(L.s("CSW 签名不符：") + hex(csw));
         }
-        if (csw[12] != 0) throw new IOException("CSW 状态非 0：" + hex(csw));
+        if (csw[12] != 0) throw new IOException(L.s("CSW 状态非 0：") + hex(csw));
         long residue = (csw[8] & 0xFFL) | ((csw[9] & 0xFFL) << 8)
                 | ((csw[10] & 0xFFL) << 16) | ((csw[11] & 0xFFL) << 24);
         if (residue != 0 && residue != expectedLen) {
-            throw new IOException("CSW residue 异常 " + residue);
+            throw new IOException(L.s("CSW residue 异常 ") + residue);
         }
     }
 
@@ -306,43 +306,43 @@ public final class ServiceLink {
     public void setSelector(int value, Logger lg) throws IOException {
         Probe p = probe(lg);
         if (!"DSCD641".equals(p.modelId)) {
-            throw new IOException("机型闸门不通过：model_id=" + p.modelId + "（需要 DSCD641）");
+            throw new IOException(L.s("机型闸门不通过：model_id=") + p.modelId + L.s("（需要 DSCD641）"));
         }
         if (p.saved10Word != 0 || p.saved11Word != 0) {
-            throw new IOException("EEPROM 存档不是原厂值（saved10=" + p.saved10Word
-                    + " saved11=" + p.saved11Word + "），拒绝写入");
+            throw new IOException(L.s("EEPROM 存档不是原厂值（saved10=") + p.saved10Word
+                    + " saved11=" + p.saved11Word + L.s("），拒绝写入"));
         }
         if (value == 1 && p.liveWord != 0) {
-            throw new IOException("9340 已经是 1：保持开机，拔插 USB 线，相机就会重枚举成串口");
+            throw new IOException(L.s("9340 已经是 1：保持开机，拔插 USB 线，相机就会重枚举成串口"));
         }
         byte[] before = p.live;
         byte[] ack = exchangeRaw(pktSelector(value));
         boolean okA = ack.length == 16 && (ack[3] & 0xFF) == 0x01 && allZero(ack, 4, 14);
         boolean okB = ack.length == 16 && (ack[3] & 0xFF) == 0x34 && allZero(ack, 0, 16);
         if (!okA && !okB) {
-            throw new IOException("selector ACK 不符：" + hex(ack));
+            throw new IOException(L.s("selector ACK 不符：") + hex(ack));
         }
         if (lg != null) {
-            lg.log("selector ACK 匹配：" + (okA ? "resp[3]=0x01 且 [4:14] 全零" : "resp[3]=0x34 且整包全零"));
+            lg.log(L.s("selector ACK 匹配：") + (okA ? L.s("resp[3]=0x01 且 [4:14] 全零") : L.s("resp[3]=0x34 且整包全零")));
         }
         byte[] after = readCbw(pktConfig(0x10, true), BANK_SIZE);
         for (int i = 0; i < BANK_SIZE; i++) {
             if (i == WORD_9340 || i == WORD_9340 + 1) continue;
             if (after[i] != before[i]) {
-                throw new IOException("live bank 出现计划外改动 @0x" + Integer.toHexString(i));
+                throw new IOException(L.s("live bank 出现计划外改动 @0x") + Integer.toHexString(i));
             }
         }
         if ((after[WORD_9340] & 0xFF) != (value & 0xFF) || after[WORD_9340 + 1] != 0) {
-            throw new IOException("9340 回读不符：" + u16le(after, WORD_9340));
+            throw new IOException(L.s("9340 回读不符：") + u16le(after, WORD_9340));
         }
         byte[] s10 = readCbw(pktConfig(0x10, false), BANK_SIZE);
         byte[] s11 = readCbw(pktConfig(0x11, false), BANK_SIZE);
         if (!Arrays.equals(s10, p.saved10) || !Arrays.equals(s11, p.saved11)) {
-            throw new IOException("EEPROM 存档被意外改动 —— 立即断电");
+            throw new IOException(L.s("EEPROM 存档被意外改动 —— 立即断电"));
         }
         if (lg != null) {
-            lg.log("已写入 9340=" + value + " 并回读确认，EEPROM 未变。");
-            lg.log("保持开机，拔插 USB 线：相机会重枚举成 CDC 串口（04DA:FFFE）。");
+            lg.log(L.s("已写入 9340=") + value + L.s(" 并回读确认，EEPROM 未变。"));
+            lg.log(L.s("保持开机，拔插 USB 线：相机会重枚举成 CDC 串口（04DA:FFFE）。"));
         }
     }
 

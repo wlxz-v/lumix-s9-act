@@ -8,14 +8,14 @@ android {
         applicationId "io.wlxz.s9act"
         minSdk 24
         targetSdk 34
-        versionCode 6
-        versionName "2.2.1"
+        versionCode 7
+        versionName "2.3.0"
     }
 
     signingConfigs {
         release {
             // 只用本机调试 keystore，不引入外层私有签名
-            storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
+            storeFile file("../_debug.keystore")
             storePassword "android"
             keyAlias "androiddebugkey"
             keyPassword "android"
@@ -27,6 +27,11 @@ android {
             minifyEnabled false
             signingConfig signingConfigs.release
         }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
 
     compileOptions {

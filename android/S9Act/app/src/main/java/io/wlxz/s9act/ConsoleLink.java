@@ -53,11 +53,11 @@ public final class ConsoleLink implements Shell {
             }
         }
         if (data == null) {
-            throw new IOException("未找到 CDC 数据接口（class 10），设备不是控制台模式");
+            throw new IOException(L.s("未找到 CDC 数据接口（class 10），设备不是控制台模式"));
         }
         UsbDeviceConnection c = mgr.openDevice(dev);
         if (c == null) {
-            throw new IOException("openDevice 返回 null（USB 权限未授予，或句柄被占用）");
+            throw new IOException(L.s("openDevice 返回 null（USB 权限未授予，或句柄被占用）"));
         }
         conn = c;
         try {
@@ -71,7 +71,7 @@ public final class ConsoleLink implements Shell {
         if (!conn.claimInterface(data, true)) {
             conn.close();
             conn = null;
-            throw new IOException("claimInterface(数据接口 id=" + data.getId() + ") 失败");
+            throw new IOException(L.s("claimInterface(数据接口 id=") + data.getId() + L.s(") 失败"));
         }
         for (int i = 0; i < data.getEndpointCount(); i++) {
             UsbEndpoint ep = data.getEndpoint(i);
@@ -84,7 +84,7 @@ public final class ConsoleLink implements Shell {
         }
         if (epIn == null || epOut == null) {
             close();
-            throw new IOException("数据接口上没有成对的 bulk 端点");
+            throw new IOException(L.s("数据接口上没有成对的 bulk 端点"));
         }
         int wIndex = (comm != null) ? comm.getId() : data.getId();
         setLineCoding(wIndex, 115200);
@@ -133,14 +133,14 @@ public final class ConsoleLink implements Shell {
         int off = 0;
         while (off < b.length) {
             int n = conn.bulkTransfer(epOut, b, off, b.length - off, BULK_TIMEOUT);
-            if (n <= 0) throw new IOException("bulk 写失败（n=" + n + "）");
+            if (n <= 0) throw new IOException(L.s("bulk 写失败（n=") + n + "）");
             off += n;
         }
     }
 
     @Override
     public synchronized String cmd(String text, int waitMs) throws IOException {
-        if (!open || conn == null) throw new IOException("串口未打开");
+        if (!open || conn == null) throw new IOException(L.s("串口未打开"));
         writeRaw(text + "\r");
         StringBuilder sb = new StringBuilder();
         byte[] buf = new byte[512];

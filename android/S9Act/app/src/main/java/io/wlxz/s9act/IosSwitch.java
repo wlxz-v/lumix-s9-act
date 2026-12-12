@@ -28,7 +28,7 @@ final class IosSwitch extends View {
         super(c);
         setClickable(true);
         setFocusable(true);
-        setContentDescription("开关");
+        setContentDescription(L.s("开关"));
     }
 
     void setListener(Listener l) {

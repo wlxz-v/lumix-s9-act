@@ -180,7 +180,7 @@ public final class Payload {
                     k,
                     s != null ? s.optString("n", k) : k,
                     s != null ? s.optString("out", "") : "",
-                    s != null ? s.optString("menu", "（未标注）") : "（未标注）",
+                    s != null ? s.optString("menu", L.s(L.s("（未标注）"))) : L.s(L.s("（未标注）")),
                     s != null ? s.optString("note", "") : ""));
         }
 
@@ -212,21 +212,21 @@ public final class Payload {
         String o = m.getString("o");
         String v = m.getString("v");
         if (o.length() != a.length()) {
-            throw new IllegalArgumentException(name + "：a/o 长度不一致");
+            throw new IllegalArgumentException(name + L.s("：a/o 长度不一致"));
         }
         int p = 0;
         for (int i = 0; i < a.length(); i++) {
             long va = (a.getLong(i) & 0xFFFFFFFFL) + HIGH;
             char c = o.charAt(i);
             int size = (c == 'q') ? 8 : (c == 'd' ? 4 : -1);
-            if (size < 0) throw new IllegalArgumentException(name + "：未知写入宽度 '" + c + "'");
+            if (size < 0) throw new IllegalArgumentException(name + L.s("：未知写入宽度 '") + c + "'");
             int n = size * 2;
-            if (p + n > v.length()) throw new IllegalArgumentException(name + "：v 长度不足");
+            if (p + n > v.length()) throw new IllegalArgumentException(name + L.s("：v 长度不足"));
             String hex = v.substring(p, p + n);
             p += n;
             mod.ops.add(new Op(va, size, Long.parseUnsignedLong(hex, 16), name));
         }
-        if (p != v.length()) throw new IllegalArgumentException(name + "：v 有残留 " + (v.length() - p) + " 字符");
+        if (p != v.length()) throw new IllegalArgumentException(name + L.s("：v 有残留 ") + (v.length() - p) + L.s(" 字符"));
         return mod;
     }
 
@@ -244,7 +244,7 @@ public final class Payload {
         } catch (IOException e) {
             throw e;
         } catch (Exception e) {
-            throw new IOException("载荷解析失败：" + e, e);
+            throw new IOException(L.s("载荷解析失败：") + e, e);
         }
     }
 
@@ -294,8 +294,8 @@ public final class Payload {
 
     /** 对齐闸门：eq 必须 8 字节对齐，ed 必须 4 字节对齐。 */
     public static String alignError(Op op) {
-        if (op.size == 8 && (op.va % 8L) != 0) return "eq 地址未 8 字节对齐";
-        if (op.size == 4 && (op.va % 4L) != 0) return "ed 地址未 4 字节对齐";
+        if (op.size == 8 && (op.va % 8L) != 0) return L.s("eq 地址未 8 字节对齐");
+        if (op.size == 4 && (op.va % 4L) != 0) return L.s("ed 地址未 4 字节对齐");
         return null;
     }
 
@@ -306,12 +306,12 @@ public final class Payload {
      * 不在 wr 窗口内，但同样不是 EEPROM。
      */
     public String rangeError(long va, int size, boolean allowDispatcher) {
-        if (va + size - 1 >= eeLo && va <= eeHi) return "落进 EEPROM 禁区";
+        if (va + size - 1 >= eeLo && va <= eeHi) return L.s("落进 EEPROM 禁区");
         for (long[] r : wr) {
             if (va >= r[0] && va + size - 1 <= r[1]) return null;
         }
         if (allowDispatcher && va >= cv && va + size - 1 < ctlHi) return null;
-        return "不在可写区间";
+        return L.s("不在可写区间");
     }
 
     public String windowName(long va) {
@@ -320,7 +320,7 @@ public final class Payload {
         }
         if (va >= cv && va < ctlHi) return "dispatcher-scratch";
         if (va >= eeLo && va <= eeHi) return "EEPROM";
-        return "未分配";
+        return L.s("未分配");
     }
 
     /** 所有模块的写入条数（自检与界面用）。 */

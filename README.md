@@ -3,7 +3,8 @@
 **LUMIX DC-S9 (FW 0210) runtime RAM activation — ProRes, 0% NR, hidden sensor readout modes.**
 Pure-RAM, fully reversible, no firmware flashing. Android installer app.
 
-**📥 Download latest APK (v2.2.1):** [S9Act-2.2.1-release.apk](https://github.com/wlxz-v/lumix-s9-act/releases/download/v2.2.1/S9Act-2.2.1-release.apk)
+**🌐 Bilingual UI — 中 / EN**, follows the system language automatically (中文系统显示中文，其余显示英文).
+**📥 Download latest APK (v2.3.0):** [S9Act-2.3.0-release.apk](https://github.com/wlxz-v/lumix-s9-act/releases/download/v2.3.0/S9Act-2.3.0-release.apk)
 
 ---
 
@@ -30,6 +31,8 @@ Pure-RAM, fully reversible, no firmware flashing. Android installer app.
 ### 项目介绍
 S9Act 是 `lumix-s9-mod` 研究工程的 App 化产物：把 DC-S9 的 RAM 激活能力（解锁 ProRes 422/All-Intra 菜单、真 0% 降噪与锐化、17 档自定义传感器读出模式）封装为一个离线、零依赖、纯本地的 Android 安装 App。三页 Apple 风格 UI（注入 / 格式 / 设备），内置 29 项离线自检、地址冲突分析、写入窗口校验与回读校验。不联网、不上传任何数据。
 
+**界面语言**：内置中／英双语，跟随系统语言自动切换——中文系统显示中文，其余系统显示英文。
+
 ---
 
 ## 🇺🇸 English
@@ -54,6 +57,8 @@ This project and its author are not affiliated with Panasonic / LUMIX. This tool
 
 ### About the Project
 S9Act is the app-ified product of the `lumix-s9-mod` research project: it packages the DC-S9's RAM activation capabilities (unlocking the ProRes 422/All-Intra menus, true 0% noise reduction and sharpening, and 17 custom sensor readout presets) into an offline, dependency-free, fully local Android installer app. Three-tab Apple-style UI (Inject / Formats / Device) with 29 built-in offline self-tests, address-conflict analysis, write-window validation, and read-back verification. No network, no data uploaded.
+
+**UI language**: built-in Chinese / English, switching automatically with the system language — Chinese on zh systems, English everywhere else.
 
 ---
 
@@ -80,6 +85,8 @@ S9Act is the app-ified product of the `lumix-s9-mod` research project: it packag
 ### 프로젝트 소개
 S9Act는 `lumix-s9-mod` 연구 프로젝트의 앱 버전입니다: DC-S9의 RAM 활성화 기능(ProRes 422/All-Intra 메뉴 잠금 해제, 진짜 0% 노이즈 감소 및 샤프닝, 17가지 커스텀 센서 리드아웃 프리셋)을 오프라인, 의존성 없는 완전 로컬 Android 설치 앱으로 패키징합니다. 29개 내장 오프라인 자체 테스트, 주소 충돌 분석, 쓰기 창 검증 및 리드백 검증을 갖춘 3탭 Apple 스타일 UI(주입 / 포맷 / 장치). 네트워크 없음, 데이터 업로드 없음.
 
+**UI 언어**: 중국어 / 영어 내장, 시스템 언어에 따라 자동 전환 — 중국어 시스템은 중국어, 그 외는 영어.
+
 ---
 
 ## 🇯🇵 日本語
@@ -105,6 +112,8 @@ S9Act는 `lumix-s9-mod` 연구 프로젝트의 앱 버전입니다: DC-S9의 RAM
 ### プロジェクト紹介
 S9Act は `lumix-s9-mod` 研究プロジェクトのアプリ版です：DC-S9 の RAM 活性化機能（ProRes 422/All-Intra メニューのロック解除、真の 0% ノイズリダクションおよびシャープネス、17 種のカスタムセンサー読み出しプリセット）を、オフライン・依存関係なし・完全ローカルの Android インストーラーアプリとしてパッケージ化しました。29 項目の内蔵オフラインセルフテスト、アドレス競合分析、書き込みウィンドウ検証、リードバック検証を備えた 3 タブ Apple スタイル UI（注入 / フォーマット / 端末）。ネットワーク接続なし、データ送信なし。
 
+**UI 言語**: 中国語 / 英語を内蔵し、システム言語で自動切替 — 中国語システムは中国語、それ以外は英語。
+
 ---
 
 ## Build & Install
@@ -118,7 +127,7 @@ cd android/S9Act && bash _build.sh    # JDK 21 + local SDK + Gradle 8.9, --offli
 adb install -r android/S9Act/app/build/outputs/apk/release/app-release.apk
 ```
 
-Current version 2.2.1 / versionCode 6, md5 `0a9604e75e131201171c7cc835220ea8`.
+Current version 2.3.0 / versionCode 7, md5 `44a96be8faa45e7c17dfe9e3a377c5b7`.
 
 ## Repository Layout
 

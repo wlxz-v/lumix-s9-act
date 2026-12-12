@@ -18,7 +18,7 @@ final class CheckView extends View {
     CheckView(Context c) {
         super(c);
         setClickable(true);
-        setContentDescription("选择");
+        setContentDescription(L.s("选择"));
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeWidth(dp(1.5f));
         stroke.setStrokeCap(Paint.Cap.ROUND);

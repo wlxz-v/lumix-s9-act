@@ -51,7 +51,7 @@ final class LogPanel {
         head.setMinimumHeight(ui.dp(40));
         head.setPadding(ui.dp(12), ui.dp(4), ui.dp(6), ui.dp(4));
 
-        TextView title = ui.text("日志", 13, R.color.text_tertiary);
+        TextView title = ui.text(L.s("日志"), 13, R.color.text_tertiary);
         title.setGravity(Gravity.CENTER_VERTICAL);
         title.setHeight(ui.dp(32));
         head.addView(title);
@@ -65,10 +65,10 @@ final class LogPanel {
         View spacer = new View(c);
         head.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
 
-        cancelBtn = ui.textButton("取消", R.color.danger, onCancel);
+        cancelBtn = ui.textButton(L.s("取消"), R.color.danger, onCancel);
         head.addView(cancelBtn);
-        head.addView(ui.textButton("清空", R.color.accent, onClear));
-        head.addView(ui.textButton("复制", R.color.accent, onCopy));
+        head.addView(ui.textButton(L.s("清空"), R.color.accent, onClear));
+        head.addView(ui.textButton(L.s("复制"), R.color.accent, onCopy));
 
         chevron = new ImageView(c);
         chevron.setImageResource(R.drawable.ic_chevron_down);
@@ -106,7 +106,7 @@ final class LogPanel {
     void append(String line) {
         if (++lines > MAX_LINES) {
             lines = 0;
-            logTv.setText("…（显示区已清空，完整内容见日志文件）\n");
+            logTv.setText(L.s("…（显示区已清空，完整内容见日志文件）\n"));
         }
         logTv.append(line);
         if (autoScroll && !collapsed) {

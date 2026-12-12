@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
     private static final int VID = 0x04DA;
     private static final int PID_SERVICE = 0x2370;
     private static final int PID_CONSOLE = 0xFFFE;
-    private static final String VERSION = "2.2.1";
+    private static final String VERSION = "2.3.0";
 
     private UsbManager mgr;
     private Payload payload;
@@ -116,11 +116,11 @@ public class MainActivity extends Activity {
     private final ShellProvider provider = () -> {
         UsbDevice dev = findDevice(PID_CONSOLE);
         if (dev == null) {
-            throw new IOException("没找到相机控制台（04DA:FFFE）。先做第 1 步，再保持开机拔插 USB 线");
+            throw new IOException(L.s("没找到相机控制台（04DA:FFFE）。先做第 1 步，再保持开机拔插 USB 线"));
         }
         if (!mgr.hasPermission(dev)) {
             requestPerm(dev);
-            throw new IOException("未授予 USB 权限，已发起授权请求，请允许后重试");
+            throw new IOException(L.s("未授予 USB 权限，已发起授权请求，请允许后重试"));
         }
         ConsoleLink c = new ConsoleLink(mgr, dev);
         c.open();
@@ -152,11 +152,11 @@ public class MainActivity extends Activity {
             String a = intent.getAction();
             if (ACTION_USB_PERMISSION.equals(a)) {
                 boolean granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false);
-                log(granted ? "USB 权限已授予" : "USB 权限被拒绝");
+                log(granted ? L.s("USB 权限已授予") : L.s("USB 权限被拒绝"));
             } else if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(a)) {
-                log("插入：" + devName(intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)));
+                log(L.s("插入：") + devName(intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)));
             } else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(a)) {
-                log("拔出：" + devName(intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)));
+                log(L.s("拔出：") + devName(intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)));
                 if (installer != null) installer.close();
             }
             refreshStatus();
@@ -180,13 +180,13 @@ public class MainActivity extends Activity {
         buildUi();
         if (payload != null) {
             installer = new Installer(payload, provider);
-            log("载荷 OK：schema " + payload.schema + " · " + payload.model + " · FW " + payload.fw
-                    + " · 原生 " + nativeOps() + " 条 · 模式 " + payload.g2.size() + " 档"
-                    + " · 原厂值表 " + payload.stock.size() + " 条"
-                    + " · 派发器 " + payload.g0.ops.size() + " 条（已下线，仅实验）");
-            log("日志文件：" + logFile.getAbsolutePath());
+            log(L.s("载荷 OK：schema ") + payload.schema + " · " + payload.model + " · FW " + payload.fw
+                    + L.s(" · 原生 ") + nativeOps() + L.s(" 条 · 模式 ") + payload.g2.size() + L.s(" 档")
+                    + L.s(" · 原厂值表 ") + payload.stock.size() + L.s(" 条")
+                    + L.s(" · 派发器 ") + payload.g0.ops.size() + L.s(" 条（已下线，仅实验）"));
+            log(L.s("日志文件：") + logFile.getAbsolutePath());
         } else {
-            log("✘ 载荷加载失败：" + loadError);
+            log(L.s("✘ 载荷加载失败：") + loadError);
         }
         registerUsb();
         refreshStatus();
@@ -250,7 +250,7 @@ public class MainActivity extends Activity {
     private void requestAll() {
         for (UsbDevice d : mgr.getDeviceList().values()) {
             if (d.getVendorId() == VID && !mgr.hasPermission(d)) {
-                log("申请 USB 权限：" + devName(d));
+                log(L.s("申请 USB 权限：") + devName(d));
                 requestPerm(d);
             }
         }
@@ -264,13 +264,13 @@ public class MainActivity extends Activity {
         if (conStateTv != null) conStateTv.setText(state(con));
         if (handleTv != null) {
             boolean open = installer != null && installer.shell() != null && installer.shell().isOpen();
-            handleTv.setText(open ? installer.shell().describe() : "未打开");
+            handleTv.setText(open ? installer.shell().describe() : L.s("未打开"));
         }
     }
 
     private String state(UsbDevice d) {
-        if (d == null) return "未连接";
-        return mgr.hasPermission(d) ? "已连接，权限已授予" : "已连接，未授权";
+        if (d == null) return L.s("未连接");
+        return mgr.hasPermission(d) ? L.s("已连接，权限已授予") : L.s("已连接，未授权");
     }
 
     private int nativeOps() {
@@ -284,11 +284,11 @@ public class MainActivity extends Activity {
 
     private void run(String title, Task t) {
         if (payload == null || installer == null) {
-            log("载荷没加载成功，无法执行");
+            log(L.s("载荷没加载成功，无法执行"));
             return;
         }
         if (busy) {
-            log("忙：等当前任务结束，或点日志面板的「取消」");
+            log(L.s("忙：等当前任务结束，或点日志面板的「取消」"));
             return;
         }
         busy = true;
@@ -302,9 +302,9 @@ public class MainActivity extends Activity {
         io.execute(() -> {
             try {
                 t.run(progress);
-                log("✔ " + title + " 完成");
+                log("✔ " + title + L.s(" 完成"));
             } catch (Throwable e) {
-                log("✘ " + title + " 失败：" + e.getClass().getSimpleName() + ": " + e.getMessage());
+                log("✘ " + title + L.s(" 失败：") + e.getClass().getSimpleName() + ": " + e.getMessage());
             } finally {
                 main.post(() -> {
                     busy = false;
@@ -326,7 +326,7 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setMessage(msg)
-                .setNegativeButton("取消", null)
+                .setNegativeButton(L.s("取消"), null)
                 .setPositiveButton(okLabel, (d, w) -> onOk.run())
                 .show();
     }
@@ -334,19 +334,19 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------ 任务 ---
 
     private void taskPhase1() {
-        run("第 1 步：写 9340=1 打开 RAM 串口", pr -> {
+        run(L.s("第 1 步：写 9340=1 打开 RAM 串口"), pr -> {
             UsbDevice dev = findDevice(PID_SERVICE);
             if (dev == null) {
-                throw new IOException("没找到服务模式设备（04DA:2370）。相机要先进入服务模式再插线");
+                throw new IOException(L.s("没找到服务模式设备（04DA:2370）。相机要先进入服务模式再插线"));
             }
             if (!mgr.hasPermission(dev)) {
                 requestPerm(dev);
-                throw new IOException("未授予 USB 权限，已发起授权请求，请允许后重试");
+                throw new IOException(L.s("未授予 USB 权限，已发起授权请求，请允许后重试"));
             }
             ServiceLink sl = new ServiceLink(mgr, dev);
             try {
                 sl.open();
-                pr.log("链路：" + sl.describe());
+                pr.log(L.s("链路：") + sl.describe());
                 sl.setSelector(1, pr::log);
             } finally {
                 sl.close();
@@ -355,44 +355,44 @@ public class MainActivity extends Activity {
     }
 
     private void taskConnect() {
-        run("连接串口并校验身份", pr -> {
+        run(L.s("连接串口并校验身份"), pr -> {
             installer.close();
             installer.ensure(pr);
         });
     }
 
     private void taskStatus() {
-        run("读状态", pr -> {
+        run(L.s("读状态"), pr -> {
             installer.ensure(pr);
             Installer.Status s = installer.status(pr);
             pr.log(String.format("hook @0x%x = %016x  %s", payload.hook, s.hook,
-                    s.hookInstalled ? "已打补丁" : (s.hook == s.hookStock ? "原厂" : "未知值")));
+                    s.hookInstalled ? L.s("已打补丁") : (s.hook == s.hookStock ? L.s("原厂") : L.s("未知值"))));
             pr.log(String.format("4K gate @0x%x = %016x  %s", payload.q4k, s.q4k,
-                    s.q4kPatchedOn ? "NOP 已生效" : (s.q4k == s.q4kStock ? "原厂" : "未知值")));
+                    s.q4kPatchedOn ? L.s("NOP 已生效") : (s.q4k == s.q4kStock ? L.s("原厂") : L.s("未知值"))));
             for (int i = 0; i < 4; i++) {
                 pr.log(String.format("CTL[%d] @0x%x = %016x", i, payload.ctlLo + 8L * i, s.ctl[i]));
             }
-            pr.log(s.ctlMagic ? "CTL magic = PRO2：派发器已装" : "CTL 未初始化");
+            pr.log(s.ctlMagic ? L.s("CTL magic = PRO2：派发器已装") : L.s("CTL 未初始化"));
         });
     }
 
     private void taskInstall(List<String> names, String label) {
-        run("装 " + label, pr -> {
+        run(L.s("装 ") + label, pr -> {
             installer.ensure(pr);
             List<Payload.Op> ops = installer.plan(names);
             installer.validate(ops, false);
-            pr.log("共 " + ops.size() + " 条写入，约 " + Math.round(ops.size() / payload.cps) + " 秒");
+            pr.log(L.s("共 ") + ops.size() + L.s(" 条写入，约 ") + Math.round(ops.size() / payload.cps) + L.s(" 秒"));
             installer.push(ops, pr);
             List<Installer.Mismatch> bad = installer.verify(ops, pr);
             if (!bad.isEmpty()) {
                 Installer.Mismatch m = bad.get(0);
-                throw new IOException("回读校验失败 " + bad.size() + " 处，第一处 @0x"
+                throw new IOException(L.s("回读校验失败 ") + bad.size() + L.s(" 处，第一处 @0x")
                         + Long.toHexString(m.va) + " got=" + String.format("%016x", m.got)
                         + " want=" + String.format("%016x", m.want)
                         + " mask=" + String.format("%016x", m.mask));
             }
-            pr.log("回读校验通过：" + ops.size() + " 条全部一致");
-            pr.log("现在在机内切一次「录制文件格式」或 PAL/NTSC，强制 UI 重读菜单表");
+            pr.log(L.s("回读校验通过：") + ops.size() + L.s(" 条全部一致"));
+            pr.log(L.s("现在在机内切一次「录制文件格式」或 PAL/NTSC，强制 UI 重读菜单表"));
         });
     }
 
@@ -409,26 +409,26 @@ public class MainActivity extends Activity {
     private void taskInstallDaily() {
         List<String> names = dailyModules();
         if (names.isEmpty()) {
-            log("两个开关都关着，没有可注入的内容");
+            log(L.s("两个开关都关着，没有可注入的内容"));
             return;
         }
-        String label = names.size() == 3 ? "日常包（ProRes + 0%NR）"
-                : (names.contains("S9_0B") ? "日常包（仅 ProRes）" : "日常包（仅 0%NR）");
+        String label = names.size() == 3 ? L.s("日常包（ProRes + 0%NR）")
+                : (names.contains("S9_0B") ? L.s("日常包（仅 ProRes）") : L.s("日常包（仅 0%NR）"));
         taskInstall(names, label);
     }
 
     private void taskStatusDaily() {
-        run("读日常包状态", pr -> {
+        run(L.s("读日常包状态"), pr -> {
             installer.ensure(pr);
             Installer.DailyStatus s = installer.statusDaily(pr);
-            pr.log("原厂 " + s.stock + " / 已打补丁 " + s.patched + " / 未知 " + s.unknown
-                    + "（共 " + (s.stock + s.patched + s.unknown) + " 条）");
-            pr.log(String.format("菜单指针 A @0x%x = %016x", payload.menuPtrA(), s.ptrA));
-            pr.log(String.format("菜单指针 B @0x%x = %016x", payload.menuPtrB(), s.ptrB));
-            pr.log(s.menuRepointed ? "菜单指针已指向 scratch 表（日常包已注入）" : "菜单指针为原厂值");
-            for (String u : s.unknownNames) pr.log("未知值：" + u);
-            final String txt = "原厂 " + s.stock + " · 已注入 " + s.patched
-                    + (s.unknown > 0 ? " · 未知 " + s.unknown : "");
+            pr.log(L.s("原厂 ") + s.stock + L.s(" / 已打补丁 ") + s.patched + L.s(" / 未知 ") + s.unknown
+                    + L.s("（共 ") + (s.stock + s.patched + s.unknown) + L.s(" 条）"));
+            pr.log(String.format(L.s("菜单指针 A @0x%x = %016x"), payload.menuPtrA(), s.ptrA));
+            pr.log(String.format(L.s("菜单指针 B @0x%x = %016x"), payload.menuPtrB(), s.ptrB));
+            pr.log(s.menuRepointed ? L.s("菜单指针已指向 scratch 表（日常包已注入）") : L.s("菜单指针为原厂值"));
+            for (String u : s.unknownNames) pr.log(L.s("未知值：") + u);
+            final String txt = L.s("原厂 ") + s.stock + L.s(" · 已注入 ") + s.patched
+                    + (s.unknown > 0 ? L.s(" · 未知 ") + s.unknown : "");
             main.post(() -> {
                 if (dailyStateTv != null) dailyStateTv.setText(txt);
             });
@@ -438,19 +438,19 @@ public class MainActivity extends Activity {
     private void taskVerifyDaily() {
         List<String> names = dailyModules();
         if (names.isEmpty()) {
-            log("两个开关都关着，没有可校验的内容");
+            log(L.s("两个开关都关着，没有可校验的内容"));
             return;
         }
-        run("回读校验（不写入）", pr -> {
+        run(L.s("回读校验（不写入）"), pr -> {
             installer.ensure(pr);
             List<Payload.Op> ops = installer.plan(names);
-            pr.log("校验 " + ops.size() + " 条（只读，不写入）");
+            pr.log(L.s("校验 ") + ops.size() + L.s(" 条（只读，不写入）"));
             List<Installer.Mismatch> bad = installer.verify(ops, pr);
             if (bad.isEmpty()) {
-                pr.log("全部一致：当前内容与所选开关一致");
+                pr.log(L.s("全部一致：当前内容与所选开关一致"));
             } else {
                 Installer.Mismatch m = bad.get(0);
-                pr.log("不一致 " + bad.size() + " 处，第一处 @0x" + Long.toHexString(m.va)
+                pr.log(L.s("不一致 ") + bad.size() + L.s(" 处，第一处 @0x") + Long.toHexString(m.va)
                         + " got=" + String.format("%016x", m.got)
                         + " want=" + String.format("%016x", m.want));
             }
@@ -459,36 +459,36 @@ public class MainActivity extends Activity {
 
     private void confirmRestoreDaily() {
         if (payload == null || payload.stock.isEmpty()) {
-            log("没有原厂值表（assets/stock.json 缺失），无法还原");
+            log(L.s("没有原厂值表（assets/stock.json 缺失），无法还原"));
             return;
         }
-        confirm("无损还原日常包",
-                "将按原厂值表写回 " + payload.stock.size() + " 条（菜单指针最先），"
-                        + "每条写完立即回读，回读不符立刻中止。\n\n"
-                        + "scratch 菜单表 280 条不还原（RAM 区，断电即清）。\n\n确定还原？",
-                "还原", this::taskRestoreDaily);
+        confirm(L.s("无损还原日常包"),
+                L.s("将按原厂值表写回 ") + payload.stock.size() + L.s(" 条（菜单指针最先），")
+                        + L.s("每条写完立即回读，回读不符立刻中止。\n\n")
+                        + L.s("scratch 菜单表 280 条不还原（RAM 区，断电即清）。\n\n确定还原？"),
+                L.s("还原"), this::taskRestoreDaily);
     }
 
     private void taskRestoreDaily() {
-        run("无损还原日常包", pr -> {
+        run(L.s("无损还原日常包"), pr -> {
             installer.ensure(pr);
             int n = installer.restoreDaily(pr);
-            pr.log("已写回 " + n + " 条原厂值");
-            pr.log("现在在机内切一次「录制文件格式」或 PAL/NTSC，强制 UI 重读菜单表");
+            pr.log(L.s("已写回 ") + n + L.s(" 条原厂值"));
+            pr.log(L.s("现在在机内切一次「录制文件格式」或 PAL/NTSC，强制 UI 重读菜单表"));
             main.post(() -> {
-                if (dailyStateTv != null) dailyStateTv.setText("已还原（建议再读一次状态）");
+                if (dailyStateTv != null) dailyStateTv.setText(L.s("已还原（建议再读一次状态）"));
             });
         });
     }
 
     private void taskInstallModes() {
         if (payload == null) {
-            log("载荷没加载成功，无法执行");
+            log(L.s("载荷没加载成功，无法执行"));
             return;
         }
         List<String> names = new ArrayList<>(selModes);
         if (names.isEmpty()) {
-            log("先选至少一档模式");
+            log(L.s("先选至少一档模式"));
             return;
         }
         List<Installer.Conflict> conf = Installer.conflicts(payload, names);
@@ -498,9 +498,9 @@ public class MainActivity extends Activity {
             return;
         }
         StringBuilder sb = new StringBuilder();
-        sb.append("已选 ").append(names.size()).append(" 档：\n\n");
+        sb.append(L.s("已选 ")).append(names.size()).append(L.s(" 档：\n\n"));
         if (!conf.isEmpty()) {
-            sb.append("· 同址不同值 ").append(conf.size()).append(" 处，后选者覆盖先选者\n");
+            sb.append(L.s("· 同址不同值 ")).append(conf.size()).append(L.s(" 处，后选者覆盖先选者\n"));
             int show = Math.min(3, conf.size());
             for (int i = 0; i < show; i++) {
                 Installer.Conflict c = conf.get(i);
@@ -508,97 +508,97 @@ public class MainActivity extends Activity {
                         .append(TextUtils.join(" → ", c.mods)).append('\n');
             }
             if (conf.size() > show) {
-                sb.append("  … 其余 ").append(conf.size() - show).append(" 处\n");
+                sb.append(L.s("  … 其余 ")).append(conf.size() - show).append(L.s(" 处\n"));
             }
         }
         if (!slots.isEmpty()) {
-            sb.append("· 同一原厂菜单槽被多档占用 ").append(slots.size()).append(" 处：\n");
+            sb.append(L.s("· 同一原厂菜单槽被多档占用 ")).append(slots.size()).append(L.s(" 处：\n"));
             for (String s : slots) sb.append("  ").append(s).append('\n');
         }
-        sb.append("\n仍然安装？");
-        confirm("多档冲突", sb.toString(), "仍然安装", () -> runInstallModes(names, true, false));
+        sb.append(L.s("\n仍然安装？"));
+        confirm(L.s("多档冲突"), sb.toString(), L.s("仍然安装"), () -> runInstallModes(names, true, false));
     }
 
     private void runInstallModes(final List<String> names, boolean skipConflict, boolean skipMenu) {
-        run("装模式档 ×" + names.size(), pr -> {
+        run(L.s("装模式档 ×") + names.size(), pr -> {
             installer.ensure(pr);
             if (!skipMenu && installer.menuRepointed()) {
-                main.post(() -> confirm("日常包已注入",
-                        "菜单指针已指向 scratch 表（0x" + Long.toHexString(payload.scratchBase()) + "）。\n\n"
-                                + "模式档改的是原厂表项，可能不显示。\n"
-                                + "建议：先断电复原，或先装模式档再装日常包。\n\n仍然安装？",
-                        "仍然安装", () -> runInstallModes(names, skipConflict, true)));
-                throw new IOException("日常包菜单指针已重定向，已中止（可点「仍然安装」）");
+                main.post(() -> confirm(L.s("日常包已注入"),
+                        L.s("菜单指针已指向 scratch 表（0x") + Long.toHexString(payload.scratchBase()) + "）。\n\n"
+                                + L.s("模式档改的是原厂表项，可能不显示。\n")
+                                + L.s("建议：先断电复原，或先装模式档再装日常包。\n\n仍然安装？"),
+                        L.s("仍然安装"), () -> runInstallModes(names, skipConflict, true)));
+                throw new IOException(L.s("日常包菜单指针已重定向，已中止（可点「仍然安装」）"));
             }
             for (Installer.Conflict c : Installer.conflicts(payload, names)) {
-                pr.log("同址不同值 @0x" + Long.toHexString(c.va) + " ← "
-                        + TextUtils.join(" → ", c.mods) + "（以后者为准）");
+                pr.log(L.s("同址不同值 @0x") + Long.toHexString(c.va) + " ← "
+                        + TextUtils.join(" → ", c.mods) + L.s("（以后者为准）"));
             }
             for (String s : Installer.slotClash(payload, names)) {
-                pr.log("同一原厂菜单槽被多档占用（只有最后下发的那档生效）：" + s);
+                pr.log(L.s("同一原厂菜单槽被多档占用（只有最后下发的那档生效）：") + s);
             }
             List<Payload.Op> ops = installer.plan(names);
             installer.validate(ops, false);
-            pr.log("共 " + ops.size() + " 条写入，约 " + Math.round(ops.size() / payload.cps) + " 秒");
+            pr.log(L.s("共 ") + ops.size() + L.s(" 条写入，约 ") + Math.round(ops.size() / payload.cps) + L.s(" 秒"));
             installer.push(ops, pr);
             List<Installer.Mismatch> bad = installer.verify(ops, pr);
             if (!bad.isEmpty()) {
                 Installer.Mismatch m = bad.get(0);
-                throw new IOException("回读校验失败 " + bad.size() + " 处，第一处 @0x"
+                throw new IOException(L.s("回读校验失败 ") + bad.size() + L.s(" 处，第一处 @0x")
                         + Long.toHexString(m.va) + " got=" + String.format("%016x", m.got)
                         + " want=" + String.format("%016x", m.want));
             }
-            pr.log("回读校验通过。切到另一画质档再切回，让机内重新装载该档");
+            pr.log(L.s("回读校验通过。切到另一画质档再切回，让机内重新装载该档"));
         });
     }
 
     private void taskDispatcher() {
         if (payload == null) {
-            log("载荷没加载成功，无法执行");
+            log(L.s("载荷没加载成功，无法执行"));
             return;
         }
         List<Installer.Conflict> c = Installer.conflicts(payload,
                 Arrays.asList(payload.g0.name, "S9_0B"));
         if (!c.isEmpty()) {
             StringBuilder sb = new StringBuilder();
-            sb.append("派发器 g0 与日常包 S9_0B 共享 ").append(c.size()).append(" 个地址且值不同：\n");
+            sb.append(L.s("派发器 g0 与日常包 S9_0B 共享 ")).append(c.size()).append(L.s(" 个地址且值不同：\n"));
             for (Installer.Conflict x : c) {
                 sb.append("· @0x").append(Long.toHexString(x.va)).append(" ← ")
                         .append(TextUtils.join(" → ", x.mods)).append('\n');
             }
-            sb.append("\n同时装会互相覆盖。仍然安装派发器？");
-            confirm("派发器与日常包冲突", sb.toString(), "仍然安装", this::runDispatcher);
+            sb.append(L.s("\n同时装会互相覆盖。仍然安装派发器？"));
+            confirm(L.s("派发器与日常包冲突"), sb.toString(), L.s("仍然安装"), this::runDispatcher);
             return;
         }
         runDispatcher();
     }
 
     private void runDispatcher() {
-        run("装旧派发器 g0（实验）", pr -> {
+        run(L.s("装旧派发器 g0（实验）"), pr -> {
             installer.ensure(pr);
             List<Payload.Op> ops = installer.planDispatcher();
             installer.validate(ops, true);
-            pr.log("共 " + ops.size() + " 条（代码 → CTL → 4K gate → hook）");
+            pr.log(L.s("共 ") + ops.size() + L.s(" 条（代码 → CTL → 4K gate → hook）"));
             installer.push(ops, pr);
             List<Installer.Mismatch> bad = installer.verify(ops, pr);
-            if (!bad.isEmpty()) throw new IOException("回读校验失败 " + bad.size() + " 处");
-            pr.log("回读校验通过");
+            if (!bad.isEmpty()) throw new IOException(L.s("回读校验失败 ") + bad.size() + L.s(" 处"));
+            pr.log(L.s("回读校验通过"));
         });
     }
 
     private void taskRestoreDispatcher() {
-        run("无损卸载派发器", pr -> {
+        run(L.s("无损卸载派发器"), pr -> {
             installer.ensure(pr);
             installer.restoreDispatcher(pr);
-            pr.log("派发器已卸载：hook / CTL / 4K gate 均回到原厂值");
+            pr.log(L.s("派发器已卸载：hook / CTL / 4K gate 均回到原厂值"));
         });
     }
 
     private void taskSelfTest() {
-        run("离线自检（不碰相机）", pr -> {
+        run(L.s("离线自检（不碰相机）"), pr -> {
             SelfTest.Result r = SelfTest.run(payload);
             for (String l : r.lines) pr.log(l);
-            if (!r.ok) throw new IOException("自检未通过");
+            if (!r.ok) throw new IOException(L.s("自检未通过"));
         });
     }
 
@@ -626,7 +626,7 @@ public class MainActivity extends Activity {
             logBuf.setLength(0);
         }
         if (logPanel != null) logPanel.clear();
-        log("日志已清空");
+        log(L.s("日志已清空"));
     }
 
     private void copyLog() {
@@ -637,7 +637,7 @@ public class MainActivity extends Activity {
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
             cm.setPrimaryClip(ClipData.newPlainText("s9act", s));
-            log("日志已复制（" + s.length() + " 字符）");
+            log(L.s("日志已复制（") + s.length() + L.s(" 字符）"));
         }
     }
 
@@ -657,7 +657,7 @@ public class MainActivity extends Activity {
         logPanel = new LogPanel(this, ui,
                 v -> {
                     cancel = true;
-                    log("请求取消…");
+                    log(L.s("请求取消…"));
                 },
                 v -> clearLog(),
                 v -> copyLog());
@@ -683,7 +683,7 @@ public class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setBackgroundResource(R.drawable.bg_tabbar);
-        String[] names = {"注入", "格式", "设备"};
+        String[] names = {L.s("注入"), L.s("格式"), L.s("设备")};
         int[] icons = {R.drawable.ic_tab_inject, R.drawable.ic_tab_format, R.drawable.ic_tab_device};
         for (int i = 0; i < names.length; i++) {
             TabItem item = new TabItem(this, i, icons[i], names[i], this::showPage);
@@ -727,47 +727,47 @@ public class MainActivity extends Activity {
 
     private View buildInjectPage() {
         LinearLayout content = pageContent();
-        content.addView(ui.largeTitle("注入"));
+        content.addView(ui.largeTitle(L.s("注入")));
 
-        content.addView(ui.sectionTitle("日常包"));
+        content.addView(ui.sectionTitle(L.s("日常包")));
         LinearLayout card = ui.card();
         swProres = new IosSwitch(this);
-        ui.switchRow(card, "ProRes 422 / All-Intra", "S9_0B · 6 条 + 菜单表 282 条", swProres);
+        ui.switchRow(card, "ProRes 422 / All-Intra", L.s("S9_0B · 6 条 + 菜单表 282 条"), swProres);
         card.addView(ui.divider());
         swNr0 = new IosSwitch(this);
-        ui.switchRow(card, "0% 降噪与锐化", "S9_NR0 · 28 条", swNr0);
+        ui.switchRow(card, L.s("0% 降噪与锐化"), L.s("S9_NR0 · 28 条"), swNr0);
         card.addView(ui.divider());
-        ui.valueRow(card, "菜单表", "S9_MENU · 随附注入");
+        ui.valueRow(card, L.s("菜单表"), L.s("S9_MENU · 随附注入"));
         content.addView(card);
-        content.addView(ui.footnote("两个开关都开 = 316 条；只开 ProRes = 288 条；只开 0%NR = 28 条。"
-                + "全部只写 DRAM，断电即复原。"));
+        content.addView(ui.footnote(L.s("两个开关都开 = 316 条；只开 ProRes = 288 条；只开 0%NR = 28 条。")
+                + L.s("全部只写 DRAM，断电即复原。")));
 
-        dailyBtn = ui.primary("注入日常包", v -> taskInstallDaily());
+        dailyBtn = ui.primary(L.s("注入日常包"), v -> taskInstallDaily());
         ui.addTo(content, dailyBtn, 16, 10, 2);
         register(dailyBtn);
 
-        content.addView(ui.sectionTitle("状态"));
+        content.addView(ui.sectionTitle(L.s("状态")));
         LinearLayout sc = ui.card();
-        dailyStateTv = ui.valueRow(sc, "日常包", "未读取");
+        dailyStateTv = ui.valueRow(sc, L.s("日常包"), L.s("未读取"));
         sc.addView(ui.divider());
-        ui.valueRow(sc, "原厂值表",
-                payload != null ? payload.stock.size() + " 条" : "—");
+        ui.valueRow(sc, L.s("原厂值表"),
+                payload != null ? payload.stock.size() + L.s(" 条") : "—");
         sc.addView(ui.divider());
         ui.buttonRow(sc,
-                ui.secondary("读取日常包状态", v -> taskStatusDaily()),
-                ui.secondary("回读校验（不写入）", v -> taskVerifyDaily()));
+                ui.secondary(L.s("读取日常包状态"), v -> taskStatusDaily()),
+                ui.secondary(L.s("回读校验（不写入）"), v -> taskVerifyDaily()));
         content.addView(sc);
 
-        content.addView(ui.sectionTitle("还原"));
+        content.addView(ui.sectionTitle(L.s("还原")));
         LinearLayout rc = ui.card();
-        ui.noteIn(rc, "无损还原日常包：按原厂值表写回 " + (payload != null ? payload.stock.size() : 0)
-                + " 条（菜单指针最先），每条写完立即回读，回读不符立刻中止。"
-                + "scratch 菜单表 280 条不还原（RAM 区，断电即清）。");
-        Button rb = ui.danger("无损还原日常包", v -> confirmRestoreDaily());
+        ui.noteIn(rc, L.s("无损还原日常包：按原厂值表写回 ") + (payload != null ? payload.stock.size() : 0)
+                + L.s(" 条（菜单指针最先），每条写完立即回读，回读不符立刻中止。")
+                + L.s("scratch 菜单表 280 条不还原（RAM 区，断电即清）。"));
+        Button rb = ui.danger(L.s("无损还原日常包"), v -> confirmRestoreDaily());
         ui.addTo(rc, rb, 16, 4, 14);
         register(rb);
         content.addView(rc);
-        content.addView(ui.footnote("100% 复原：关机后扣电池 5 秒。"));
+        content.addView(ui.footnote(L.s("100% 复原：关机后扣电池 5 秒。")));
 
         swProres.setChecked(true, false);
         swNr0.setChecked(true, false);
@@ -780,7 +780,7 @@ public class MainActivity extends Activity {
     private void updateDailyButton() {
         if (dailyBtn == null) return;
         int n = countOps(dailyModules());
-        dailyBtn.setText(n > 0 ? "注入日常包 · " + n + " 条" : "注入日常包");
+        dailyBtn.setText(n > 0 ? L.s("注入日常包 · ") + n + L.s(" 条") : L.s("注入日常包"));
         refreshButtons();
     }
 
@@ -799,13 +799,13 @@ public class MainActivity extends Activity {
 
     private View buildFormatPage() {
         LinearLayout content = pageContent();
-        content.addView(ui.largeTitle("格式"));
+        content.addView(ui.largeTitle(L.s("格式")));
         content.addView(ui.footnote(payload != null
-                ? payload.g2.size() + " 档自定义传感器读出模式。档与档之间大量共享地址，"
-                + "多选时后选者覆盖先选者，安装前会二次确认。"
-                : "载荷未加载。"));
+                ? payload.g2.size() + L.s(" 档自定义传感器读出模式。档与档之间大量共享地址，")
+                + L.s("多选时后选者覆盖先选者，安装前会二次确认。")
+                : L.s("载荷未加载。")));
 
-        String[] labels = {"全部", "2K", "3K", "4K", "6K", "实验"};
+        String[] labels = {L.s("全部"), "2K", "3K", "4K", "6K", L.s("实验")};
         String[] tags = {"all", "2k", "3k", "4k", "6k", "exp"};
         Ui.Segmented seg = ui.segmented(labels, tags, 0, (i, tag) -> {
             modeFilter = tag;
@@ -836,7 +836,7 @@ public class MainActivity extends Activity {
         banLp.setMargins(ui.dp(16), 0, ui.dp(16), ui.dp(6));
         footer.addView(modeBanner, banLp);
 
-        modeInstallBtn = ui.primary("安装所选 · 0 条", v -> taskInstallModes());
+        modeInstallBtn = ui.primary(L.s("安装所选 · 0 条"), v -> taskInstallModes());
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         btnLp.setMargins(ui.dp(16), 0, ui.dp(16), 0);
@@ -869,7 +869,7 @@ public class MainActivity extends Activity {
             Payload.ModeSpec sp = payload.modes.get(key);
             String name = sp != null ? sp.name : key;
             String out = sp != null ? sp.out : "";
-            String menu = sp != null ? sp.menu : "（未标注）";
+            String menu = sp != null ? sp.menu : L.s("（未标注）");
             String note = sp != null ? sp.note : "";
 
             LinearLayout card = ui.card();
@@ -884,7 +884,7 @@ public class MainActivity extends Activity {
             left.setOrientation(LinearLayout.VERTICAL);
             left.addView(ui.text(name, 16, R.color.text_primary));
             if (!out.isEmpty()) left.addView(ui.text(out, 13, R.color.text_secondary));
-            left.addView(ui.text("原厂档位 " + menu, 13, R.color.text_tertiary));
+            left.addView(ui.text(L.s("原厂档位 ") + menu, 13, R.color.text_tertiary));
             if (!note.isEmpty()) left.addView(ui.text(note, 12, R.color.text_tertiary));
             row.addView(left, new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -899,9 +899,9 @@ public class MainActivity extends Activity {
             foot.setGravity(Gravity.CENTER_VERTICAL);
             foot.setMinimumHeight(ui.dp(36));
             foot.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(8));
-            foot.addView(ui.text(m.ops.size() + " 条", 13, R.color.text_secondary));
+            foot.addView(ui.text(m.ops.size() + L.s(" 条"), 13, R.color.text_secondary));
             if (m.experimental) {
-                TextView tag = ui.text("实验", 12, R.color.warn);
+                TextView tag = ui.text(L.s("实验"), 12, R.color.warn);
                 tag.setPadding(ui.dp(8), 0, 0, 0);
                 foot.addView(tag);
             }
@@ -943,7 +943,7 @@ public class MainActivity extends Activity {
         List<String> names = new ArrayList<>(selModes);
         int ops = countOps(names);
         if (modeInstallBtn != null) {
-            modeInstallBtn.setText("安装所选 · " + ops + " 条");
+            modeInstallBtn.setText(L.s("安装所选 · ") + ops + L.s(" 条"));
         }
         if (modeBanner != null) {
             StringBuilder sb = new StringBuilder();
@@ -951,11 +951,11 @@ public class MainActivity extends Activity {
                 List<Installer.Conflict> conf = Installer.conflicts(payload, names);
                 List<String> slots = Installer.slotClash(payload, names);
                 if (!conf.isEmpty()) {
-                    sb.append("⚠ 同址不同值 ").append(conf.size()).append(" 处，后选者覆盖先选者");
+                    sb.append(L.s("⚠ 同址不同值 ")).append(conf.size()).append(L.s(" 处，后选者覆盖先选者"));
                 }
                 if (!slots.isEmpty()) {
                     if (sb.length() > 0) sb.append('\n');
-                    sb.append("⚠ 同一原厂菜单槽被多档占用 ").append(slots.size()).append(" 处");
+                    sb.append(L.s("⚠ 同一原厂菜单槽被多档占用 ")).append(slots.size()).append(L.s(" 处"));
                 }
             }
             int hidden = 0;
@@ -965,7 +965,7 @@ public class MainActivity extends Activity {
             }
             if (hidden > 0) {
                 if (sb.length() > 0) sb.append('\n');
-                sb.append("· 其中 ").append(hidden).append(" 档不在当前筛选里");
+                sb.append(L.s("· 其中 ")).append(hidden).append(L.s(" 档不在当前筛选里"));
             }
             modeBanner.setText(sb.toString());
             modeBanner.setVisibility(sb.length() > 0 ? View.VISIBLE : View.GONE);
@@ -977,33 +977,33 @@ public class MainActivity extends Activity {
 
     private View buildDevicePage() {
         LinearLayout content = pageContent();
-        content.addView(ui.largeTitle("设备"));
+        content.addView(ui.largeTitle(L.s("设备")));
 
-        content.addView(ui.sectionTitle("阶段 1 · 服务模式 04DA:2370"));
+        content.addView(ui.sectionTitle(L.s("阶段 1 · 服务模式 04DA:2370")));
         LinearLayout c1 = ui.card();
-        svcStateTv = ui.valueRow(c1, "状态", "未连接");
+        svcStateTv = ui.valueRow(c1, L.s("状态"), L.s("未连接"));
         c1.addView(ui.divider());
         ui.buttonRow(c1,
-                ui.secondary("刷新 / 申请权限", v -> {
+                ui.secondary(L.s("刷新 / 申请权限"), v -> {
                     requestAll();
                     refreshStatus();
                 }),
-                ui.primary("写 9340 = 1", v -> taskPhase1()));
+                ui.primary(L.s("写 9340 = 1"), v -> taskPhase1()));
         content.addView(c1);
-        content.addView(ui.footnote("相机需先进入服务模式再插线。只改 RAM 的 selector，EEPROM 存档必须保持原厂 0。"));
+        content.addView(ui.footnote(L.s("相机需先进入服务模式再插线。只改 RAM 的 selector，EEPROM 存档必须保持原厂 0。")));
 
-        content.addView(ui.sectionTitle("阶段 2 · 控制台 04DA:FFFE"));
+        content.addView(ui.sectionTitle(L.s("阶段 2 · 控制台 04DA:FFFE")));
         LinearLayout c2 = ui.card();
-        conStateTv = ui.valueRow(c2, "状态", "未连接");
+        conStateTv = ui.valueRow(c2, L.s("状态"), L.s("未连接"));
         c2.addView(ui.divider());
-        handleTv = ui.valueRow(c2, "串口句柄", "未打开");
+        handleTv = ui.valueRow(c2, L.s("串口句柄"), L.s("未打开"));
         c2.addView(ui.divider());
-        Button bConnect = ui.primary("连接并校验身份", v -> taskConnect());
-        Button bStatus = ui.secondary("读状态", v -> taskStatus());
-        Button bClose = ui.secondary("断开", v -> {
+        Button bConnect = ui.primary(L.s("连接并校验身份"), v -> taskConnect());
+        Button bStatus = ui.secondary(L.s("读状态"), v -> taskStatus());
+        Button bClose = ui.secondary(L.s("断开"), v -> {
             if (installer != null) {
                 installer.close();
-                log("已关闭串口句柄");
+                log(L.s("已关闭串口句柄"));
                 refreshStatus();
             }
         });
@@ -1012,65 +1012,65 @@ public class MainActivity extends Activity {
         register(bClose);
         ui.buttonRow(c2, bConnect, bStatus, bClose);
         content.addView(c2);
-        content.addView(ui.footnote("第 1 步做完后保持开机，拔插 USB 线，相机重枚举成 CDC 串口（115200 8N1，DTR+RTS）。"));
+        content.addView(ui.footnote(L.s("第 1 步做完后保持开机，拔插 USB 线，相机重枚举成 CDC 串口（115200 8N1，DTR+RTS）。")));
 
-        content.addView(ui.sectionTitle("载荷"));
+        content.addView(ui.sectionTitle(L.s("载荷")));
         LinearLayout c3 = ui.card();
         if (payload != null) {
-            ui.valueRow(c3, "机型 / 固件", payload.model + " · FW " + payload.fw);
+            ui.valueRow(c3, L.s("机型 / 固件"), payload.model + " · FW " + payload.fw);
             c3.addView(ui.divider());
             ui.valueRow(c3, "schema", String.valueOf(payload.schema));
             c3.addView(ui.divider());
-            ui.valueRow(c3, "原生条目", nativeOps() + " 条");
+            ui.valueRow(c3, L.s("原生条目"), nativeOps() + L.s(" 条"));
             c3.addView(ui.divider());
-            ui.valueRow(c3, "模式档", payload.g2.size() + " 档");
+            ui.valueRow(c3, L.s("模式档"), payload.g2.size() + L.s(" 档"));
             c3.addView(ui.divider());
-            ui.valueRow(c3, "原厂值表", payload.stock.size() + " 条");
+            ui.valueRow(c3, L.s("原厂值表"), payload.stock.size() + L.s(" 条"));
             c3.addView(ui.divider());
-            ui.valueRow(c3, "派发器 g0", payload.g0.ops.size() + " 条 · 已下线");
+            ui.valueRow(c3, L.s("派发器 g0"), payload.g0.ops.size() + L.s(" 条 · 已下线"));
             c3.addView(ui.divider());
-            ui.valueRow(c3, "写入速率", payload.cps + " 条/秒");
+            ui.valueRow(c3, L.s("写入速率"), payload.cps + L.s(" 条/秒"));
         } else {
-            ui.noteIn(c3, "载荷加载失败：" + loadError);
+            ui.noteIn(c3, L.s("载荷加载失败：") + loadError);
         }
         content.addView(c3);
 
-        content.addView(ui.sectionTitle("实验与诊断"));
+        content.addView(ui.sectionTitle(L.s("实验与诊断")));
         LinearLayout c4 = ui.card();
-        Button bDisp = ui.secondary("装派发器 g0", v -> taskDispatcher());
-        Button bUndisp = ui.secondary("无损卸载派发器", v -> taskRestoreDispatcher());
-        Button bSelf = ui.secondary("离线自检（不碰相机）", v -> taskSelfTest());
+        Button bDisp = ui.secondary(L.s("装派发器 g0"), v -> taskDispatcher());
+        Button bUndisp = ui.secondary(L.s("无损卸载派发器"), v -> taskRestoreDispatcher());
+        Button bSelf = ui.secondary(L.s("离线自检（不碰相机）"), v -> taskSelfTest());
         register(bDisp);
         register(bUndisp);
         register(bSelf);
         ui.buttonRow(c4, bDisp, bUndisp);
         ui.buttonRow(c4, bSelf);
-        ui.noteIn(c4, "派发器 g0 与日常包 S9_0B 共享 1 个地址（4K gate），值不同则安装前会提示冲突。"
-                + "装完必须卸载或断电，否则菜单可能异常。");
+        ui.noteIn(c4, L.s("派发器 g0 与日常包 S9_0B 共享 1 个地址（4K gate），值不同则安装前会提示冲突。")
+                + L.s("装完必须卸载或断电，否则菜单可能异常。"));
         content.addView(c4);
 
-        content.addView(ui.sectionTitle("设置"));
+        content.addView(ui.sectionTitle(L.s("设置")));
         LinearLayout c5 = ui.card();
         swAutoScroll = new IosSwitch(this);
         swAutoScroll.setChecked(true, false);
         swAutoScroll.setListener((v, on) -> {
             if (logPanel != null) logPanel.setAutoScroll(on);
-            log("日志自动滚动：" + (on ? "开" : "关"));
+            log(L.s("日志自动滚动：") + (on ? L.s("开") : L.s("关")));
         });
-        ui.switchRow(c5, "日志自动滚动", null, swAutoScroll);
+        ui.switchRow(c5, L.s("日志自动滚动"), null, swAutoScroll);
         c5.addView(ui.divider());
-        ui.valueRow(c5, "深色模式", "跟随系统");
+        ui.valueRow(c5, L.s("深色模式"), L.s("跟随系统"));
         content.addView(c5);
 
-        content.addView(ui.sectionTitle("关于"));
+        content.addView(ui.sectionTitle(L.s("关于")));
         LinearLayout c6 = ui.card();
         ui.valueRow(c6, "S9 Act", VERSION);
         c6.addView(ui.divider());
-        ui.valueRow(c6, "支持固件", "仅 FW 0210");
+        ui.valueRow(c6, L.s("支持固件"), L.s("仅 FW 0210"));
         c6.addView(ui.divider());
-        ui.valueRow(c6, "运行方式", "100% RAM · 断电即复原");
+        ui.valueRow(c6, L.s("运行方式"), L.s("100% RAM · 断电即复原"));
         c6.addView(ui.divider());
-        ui.valueRow(c6, "日志文件", logFile.getAbsolutePath(), 12, 2);
+        ui.valueRow(c6, L.s("日志文件"), logFile.getAbsolutePath(), 12, 2);
         content.addView(c6);
 
         return scroll(content);

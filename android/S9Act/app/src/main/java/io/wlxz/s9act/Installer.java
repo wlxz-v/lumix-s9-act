@@ -116,21 +116,21 @@ public final class Installer {
             try {
                 sh = provider.open();
                 String v = sh.cmd("version", 1500);
-                if (!v.contains("DC-S9")) throw new IOException("机型不是 DC-S9：" + oneLine(v));
-                if (!v.contains("0210")) throw new IOException("固件不是 0210：" + oneLine(v));
-                if (pr != null) pr.log("身份校验通过：" + oneLine(v));
-                if (pr != null) pr.log("链路：" + sh.describe());
+                if (!v.contains("DC-S9")) throw new IOException(L.s("机型不是 DC-S9：") + oneLine(v));
+                if (!v.contains("0210")) throw new IOException(L.s("固件不是 0210：") + oneLine(v));
+                if (pr != null) pr.log(L.s("身份校验通过：") + oneLine(v));
+                if (pr != null) pr.log(L.s("链路：") + sh.describe());
                 return;
             } catch (IOException e) {
                 last = e;
                 close();
                 if (pr != null) {
-                    pr.log("打开串口失败（" + (i + 1) + "/" + RECONNECT_TRIES + "）：" + e.getMessage());
+                    pr.log(L.s("打开串口失败（") + (i + 1) + "/" + RECONNECT_TRIES + "）：" + e.getMessage());
                 }
                 sleep(RECONNECT_SLEEP_MS);
             }
         }
-        throw last != null ? last : new IOException("无法打开串口");
+        throw last != null ? last : new IOException(L.s("无法打开串口"));
     }
 
     private static String oneLine(String s) {
@@ -155,7 +155,7 @@ public final class Installer {
 
     public long dqQword(long va) throws IOException {
         long[] r = dqPair(va);
-        if (r == null) throw new IOException("dq 无回传 @0x" + Long.toHexString(va));
+        if (r == null) throw new IOException(L.s("dq 无回传 @0x") + Long.toHexString(va));
         return r[0];
     }
 
@@ -167,11 +167,11 @@ public final class Installer {
             r = dqPair(a);
         }
         if (r == null) {
-            throw new IOException("串口无回传（dq 0x" + Long.toHexString(a)
-                    + "）—— 相机终端没就绪，已中止，不盲写");
+            throw new IOException(L.s("串口无回传（dq 0x") + Long.toHexString(a)
+                    + L.s("）—— 相机终端没就绪，已中止，不盲写"));
         }
         if (pr != null) {
-            pr.log("串口回传正常（dq 0x" + Long.toHexString(a) + " = " + String.format("%016x", r[0]) + "）");
+            pr.log(L.s("串口回传正常（dq 0x") + Long.toHexString(a) + " = " + String.format("%016x", r[0]) + "）");
         }
     }
 
@@ -182,7 +182,7 @@ public final class Installer {
         LinkedHashMap<Long, Payload.Op> uniq = new LinkedHashMap<>();
         for (String name : moduleNames) {
             Payload.Mod m = p.module(name);
-            if (m == null) throw new IllegalArgumentException("未知模块 " + name);
+            if (m == null) throw new IllegalArgumentException(L.s("未知模块 ") + name);
             for (Payload.Op op : m.ops) uniq.put(op.va, op);
         }
         return new ArrayList<>(uniq.values());
@@ -253,7 +253,7 @@ public final class Installer {
         Map<String, List<String>> bySlot = new LinkedHashMap<>();
         for (String name : names) {
             Payload.ModeSpec sp = p.modes.get(name);
-            String slot = sp != null ? sp.menu : "（未标注）";
+            String slot = sp != null ? sp.menu : L.s("（未标注）");
             if (!bySlot.containsKey(slot)) bySlot.put(slot, new ArrayList<String>());
             bySlot.get(slot).add(sp != null ? sp.name : name);
         }
@@ -269,19 +269,19 @@ public final class Installer {
     // ------------------------------------------------------------ 下发 ---
 
     public void push(List<Payload.Op> ops, Progress pr) throws IOException {
-        if (ops.isEmpty()) throw new IOException("没有可下发的写入");
+        if (ops.isEmpty()) throw new IOException(L.s("没有可下发的写入"));
         requireAlive(ops.get(0).va, pr);
         int total = ops.size();
         String curMod = null;
         long modFirstVa = 0;
         for (int i = 0; i < total; i++) {
-            if (pr != null && pr.cancelled()) throw new IOException("已取消");
+            if (pr != null && pr.cancelled()) throw new IOException(L.s("已取消"));
             Payload.Op op = ops.get(i);
             if (!op.module.equals(curMod)) {
                 if (curMod != null) probeModule(modFirstVa, curMod, pr);
                 curMod = op.module;
                 modFirstVa = op.va;
-                if (pr != null) pr.log("—— " + curMod + " 开始（" + countOf(ops, curMod) + " 条）");
+                if (pr != null) pr.log("—— " + curMod + L.s(" 开始（") + countOf(ops, curMod) + L.s(" 条）"));
             }
             send(op, pr);
             if (pr != null) pr.progress(i + 1, total);
@@ -306,14 +306,14 @@ public final class Installer {
             } catch (IOException e) {
                 last = e;
                 if (pr != null) {
-                    pr.log("写 0x" + Long.toHexString(op.va) + " 失败（" + (attempt + 1) + "）："
-                            + e.getMessage() + " —— 关句柄重连");
+                    pr.log(L.s("写 0x") + Long.toHexString(op.va) + L.s(" 失败（") + (attempt + 1) + "）："
+                            + e.getMessage() + L.s(" —— 关句柄重连"));
                 }
                 close();
                 sleep(RECONNECT_SLEEP_MS);
             }
         }
-        throw last != null ? last : new IOException("写入失败");
+        throw last != null ? last : new IOException(L.s("写入失败"));
     }
 
     private void probeModule(long va, String mod, Progress pr) throws IOException {
@@ -323,11 +323,11 @@ public final class Installer {
             r = dqPair(va);
         }
         if (r == null) {
-            throw new IOException("模块 " + mod + " 写完后 dq 无回传（@0x" + Long.toHexString(va)
-                    + "），链路已断，立即停止");
+            throw new IOException(L.s("模块 ") + mod + L.s(" 写完后 dq 无回传（@0x") + Long.toHexString(va)
+                    + L.s("），链路已断，立即停止"));
         }
         if (pr != null) {
-            pr.log("—— " + mod + " 结束，链路存活（dq 0x" + Long.toHexString(va & ~7L)
+            pr.log("—— " + mod + L.s(" 结束，链路存活（dq 0x") + Long.toHexString(va & ~7L)
                     + " = " + String.format("%016x", r[0]) + "）");
         }
     }
@@ -370,7 +370,7 @@ public final class Installer {
         long prevNext = 0;
         boolean prevValid = false;
         for (long qva : keys) {
-            if (pr != null && pr.cancelled()) throw new IOException("已取消");
+            if (pr != null && pr.cancelled()) throw new IOException(L.s("已取消"));
             long got;
             if (prevValid && qva == prevQva + 8) {
                 got = prevNext;          // 上一条 dq 的第二个 qword
@@ -379,9 +379,9 @@ public final class Installer {
                 long[] r = dqPair(qva);
                 if (r == null) {
                     misses++;
-                    if (misses >= 3) throw new IOException("连续 3 次 dq 无回传，通道已死");
+                    if (misses >= 3) throw new IOException(L.s("连续 3 次 dq 无回传，通道已死"));
                     if (pr != null) {
-                        pr.log("dq 0x" + Long.toHexString(qva) + " 无回传（" + misses + "/3）");
+                        pr.log("dq 0x" + Long.toHexString(qva) + L.s(" 无回传（") + misses + "/3）");
                     }
                     prevValid = false;
                     done++;
@@ -440,17 +440,17 @@ public final class Installer {
     private void writeVerify(long va, long want, String tag, Progress pr) throws IOException {
         long got = dqQword(va);
         if (got == want) {
-            if (pr != null) pr.log(tag + " 已是目标值，跳过");
+            if (pr != null) pr.log(tag + L.s(" 已是目标值，跳过"));
             return;
         }
         sh.cmd("eq " + Long.toHexString(va) + " " + String.format("%016x", want), WRITE_WAIT_MS);
         sleep(EQ_WAIT_MS);
         long rb = dqQword(va);
         if (rb != want) {
-            throw new IOException(tag + " 还原回读不符：got=" + String.format("%016x", rb)
+            throw new IOException(tag + L.s(" 还原回读不符：got=") + String.format("%016x", rb)
                     + " want=" + String.format("%016x", want));
         }
-        if (pr != null) pr.log(tag + " 已还原为 " + String.format("%016x", want));
+        if (pr != null) pr.log(tag + L.s(" 已还原为 ") + String.format("%016x", want));
     }
 
     // ---------------------------------------------------- 日常包还原 ---
@@ -481,11 +481,11 @@ public final class Installer {
     public DailyStatus statusDaily(Progress pr) throws IOException {
         ensure(pr);
         List<Payload.StockOp> ops = p.stock;
-        if (ops.isEmpty()) throw new IOException("没有原厂值表（assets/stock.json 缺失）");
+        if (ops.isEmpty()) throw new IOException(L.s("没有原厂值表（assets/stock.json 缺失）"));
         DailyStatus s = new DailyStatus();
         int i = 0;
         for (Payload.StockOp op : ops) {
-            if (pr != null && pr.cancelled()) throw new IOException("已取消");
+            if (pr != null && pr.cancelled()) throw new IOException(L.s("已取消"));
             long cur = dqQword(op.va);
             if (cur == op.stock) {
                 s.stock++;
@@ -512,26 +512,26 @@ public final class Installer {
     public int restoreDaily(Progress pr) throws IOException {
         ensure(pr);
         List<Payload.StockOp> ops = p.stock;
-        if (ops.isEmpty()) throw new IOException("没有原厂值表（assets/stock.json 缺失），无法还原");
+        if (ops.isEmpty()) throw new IOException(L.s("没有原厂值表（assets/stock.json 缺失），无法还原"));
         for (Payload.StockOp s : ops) {
             if (s.va % 8L != 0) {
-                throw new IOException("原厂值表地址未 8 字节对齐 @0x" + Long.toHexString(s.va));
+                throw new IOException(L.s("原厂值表地址未 8 字节对齐 @0x") + Long.toHexString(s.va));
             }
             String e = p.rangeError(s.va, 8, false);
             if (e != null) {
-                throw new IOException("原厂值表地址越界 @0x" + Long.toHexString(s.va) + " " + e);
+                throw new IOException(L.s("原厂值表地址越界 @0x") + Long.toHexString(s.va) + " " + e);
             }
         }
         requireAlive(ops.get(0).va, pr);
         int restored = 0;
         int skipped = 0;
         for (int i = 0; i < ops.size(); i++) {
-            if (pr != null && pr.cancelled()) throw new IOException("已取消");
+            if (pr != null && pr.cancelled()) throw new IOException(L.s("已取消"));
             Payload.StockOp s = ops.get(i);
             long cur = dqQword(s.va);
             if (cur == s.stock) {
                 skipped++;
-                if (pr != null) pr.log("· " + s.name + " 已是原厂值，跳过");
+                if (pr != null) pr.log("· " + s.name + L.s(" 已是原厂值，跳过"));
             } else {
                 writeStock(s, pr);
                 restored++;
@@ -539,8 +539,8 @@ public final class Installer {
             if (pr != null) pr.progress(i + 1, ops.size());
         }
         if (pr != null) {
-            pr.log("还原完成：写回 " + restored + " 条，跳过 " + skipped + " 条（已是原厂）");
-            pr.log("scratch 菜单表 280 条不还原（RAM 区，断电即清）");
+            pr.log(L.s("还原完成：写回 ") + restored + L.s(" 条，跳过 ") + skipped + L.s(" 条（已是原厂）"));
+            pr.log(L.s("scratch 菜单表 280 条不还原（RAM 区，断电即清）"));
         }
         return restored;
     }
@@ -554,7 +554,7 @@ public final class Installer {
                 sleep(EQ_WAIT_MS);
                 long rb = dqQword(s.va);
                 if (rb != s.stock) {
-                    throw new FatalMismatch(s.name + " 还原回读不符：got="
+                    throw new FatalMismatch(s.name + L.s(" 还原回读不符：got=")
                             + String.format("%016x", rb) + " want=" + String.format("%016x", s.stock));
                 }
                 if (pr != null) pr.log("· " + s.name + " → " + String.format("%016x", s.stock));
@@ -564,13 +564,13 @@ public final class Installer {
             } catch (IOException e) {
                 last = e;
                 if (pr != null) {
-                    pr.log("还原 " + s.name + " 失败（" + (attempt + 1) + "）："
-                            + e.getMessage() + " —— 关句柄重连");
+                    pr.log(L.s("还原 ") + s.name + L.s(" 失败（") + (attempt + 1) + "）："
+                            + e.getMessage() + L.s(" —— 关句柄重连"));
                 }
                 close();
                 sleep(RECONNECT_SLEEP_MS);
             }
         }
-        throw last != null ? last : new IOException("还原失败：" + s.name);
+        throw last != null ? last : new IOException(L.s("还原失败：") + s.name);
     }
 }
